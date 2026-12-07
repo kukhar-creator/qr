@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор QR-кодів</title>
+    <!-- Підключення Tailwind CSS для сучасного адаптивного дизайну -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Підключення надійної бібліотеки qrcodejs для математично точної генерації QR-кодів -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Плавне відображення згенерованого зображення або полотна */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 0.5rem;
+            max-width: 100%;
+            height: auto !important;
+        }
+        /* Стилізація інпуту вибору кольору */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            padding: 0;
+            background: transparent;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Головний контейнер картки -->
+    <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+        <!-- Верхня декоративна смуга -->
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-6 sm:p-8 text-white">
+            <div class="flex items-center gap-3 mb-2">
+                <!-- Іконка QR -->
+                <svg class="w-8 h-8 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                </svg>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Генератор QR-кодів</h1>
+            </div>
+            <p class="text-indigo-100 text-sm sm:text-base">Миттєве створення чітких QR-кодів високої якості, готових до сканування та друку.</p>
+        </div>
+
+        <!-- Основний робочий простір -->
+        <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            
+            <!-- Ліва колонка: Налаштування -->
+            <div class="md:col-span-7 space-y-5">
+                <!-- Поле введення посилання або тексту -->
+                <div>
+                    <label for="qr-text" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Посилання або текст
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="qr-text" 
+                            value="https://kukhar-creator.github.io/rj_45/" 
+                            placeholder="Введіть URL або текст..."
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+                        >
+                        <button 
+                            id="clear-btn" 
+                            title="Очистити поле"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Налаштування кольорів -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 flex items-center justify-between">
+                        <div>
+                            <label for="color-dark" class="block text-xs font-semibold text-slate-600">Колір коду</label>
+                            <span id="color-dark-hex" class="text-xs text-slate-400 font-mono uppercase">#000000</span>
+                        </div>
+                        <input type="color" id="color-dark" value="#000000">
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 flex items-center justify-between">
+                        <div>
+                            <label for="color-light" class="block text-xs font-semibold text-slate-600">Колір фону</label>
+                            <span id="color-light-hex" class="text-xs text-slate-400 font-mono uppercase">#FFFFFF</span>
+                        </div>
+                        <input type="color" id="color-light" value="#ffffff">
+                    </div>
+                </div>
+
+                <!-- Налаштування розміру -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="qr-size" class="text-sm font-semibold text-slate-700">Розмір зображення (для завантаження)</label>
+                        <span id="size-label" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">512 × 512 px</span>
+                    </div>
+                    <select 
+                        id="qr-size" 
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+                    >
+                        <option value="256">256 × 256 px (Малий — для веб)</option>
+                        <option value="512" selected>512 × 512 px (Стандартний — оптимально)</option>
+                        <option value="1024">1024 × 1024 px (Висока якість — для друку)</option>
+                    </select>
+                </div>
+
+                <!-- Попередження про контрастність (приховане за замовчуванням) -->
+                <div id="contrast-warning" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-start gap-2">
+                    <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <span>Увага: занадто низька контрастність між кодом та фоном може ускладнити сканування камерою.</span>
+                </div>
+            </div>
+
+            <!-- Права колонка: Попередній перегляд та завантаження -->
+            <div class="md:col-span-5 flex flex-col items-center justify-center bg-slate-50 p-6 rounded-2xl border border-slate-200/80">
+                <!-- Контейнер з білою рамкою (quiet zone) для гарантованого розпізнавання -->
+                <div id="qr-wrapper" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-5 flex items-center justify-center min-h-[220px] min-w-[220px] transition-colors">
+                    <div id="qrcode"></div>
+                    <p id="empty-state" class="hidden text-xs text-slate-400 text-center px-4">Введіть текст або посилання зліва, щоб згенерувати QR-код</p>
+                </div>
+
+                <!-- Кнопка завантаження -->
+                <button 
+                    id="download-btn" 
+                    class="w-full py-3.5 px-5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Завантажити PNG</span>
+                </button>
+
+                <!-- Повідомлення про статус завантаження -->
+                <div id="status-msg" class="mt-2.5 text-xs font-medium text-emerald-600 opacity-0 transition-opacity duration-300">
+                    ✓ Файл успішно збережено!
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Елементи інтерфейсу
+            const textInput = document.getElementById('qr-text');
+            const clearBtn = document.getElementById('clear-btn');
+            const colorDarkInput = document.getElementById('color-dark');
+            const colorLightInput = document.getElementById('color-light');
+            const colorDarkHex = document.getElementById('color-dark-hex');
+            const colorLightHex = document.getElementById('color-light-hex');
+            const sizeSelect = document.getElementById('qr-size');
+            const sizeLabel = document.getElementById('size-label');
+            const qrContainer = document.getElementById('qrcode');
+            const qrWrapper = document.getElementById('qr-wrapper');
+            const emptyState = document.getElementById('empty-state');
+            const downloadBtn = document.getElementById('download-btn');
+            const statusMsg = document.getElementById('status-msg');
+            const contrastWarning = document.getElementById('contrast-warning');
+
+            /**
+             * Перевіряє різницю яскравості кольорів, щоб попередити користувача,
+             * якщо QR-код буде погано зчитуватися камерою.
+             */
+            function checkContrast(hex1, hex2) {
+                const getLuminance = (hex) => {
+                    const rgb = parseInt(hex.slice(1), 16);
+                    const r = (rgb >> 16) & 0xff;
+                    const g = (rgb >>  8) & 0xff;
+                    const b = (rgb >>  0) & 0xff;
+                    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                };
+                const lum1 = getLuminance(hex1);
+                const lum2 = getLuminance(hex2);
+                const diff = Math.abs(lum1 - lum2);
+                
+                if (diff < 80) {
+                    contrastWarning.classList.remove('hidden');
+                } else {
+                    contrastWarning.classList.add('hidden');
+                }
+            }
+
+            /**
+             * Генерує або оновлює QR-код у контейнері
+             */
+            function generateQRCode() {
+                const text = textInput.value.trim();
+                const colorDark = colorDarkInput.value;
+                const colorLight = colorLightInput.value;
+                const size = parseInt(sizeSelect.value, 10);
+
+                // Оновлюємо текстові підписи параметрів
+                colorDarkHex.textContent = colorDark.toUpperCase();
+                colorLightHex.textContent = colorLight.toUpperCase();
+                sizeLabel.textContent = `${size} × ${size} px`;
+                qrWrapper.style.backgroundColor = colorLight;
+
+                checkContrast(colorDark, colorLight);
+
+                // Очищаємо попередній QR-код
+                qrContainer.innerHTML = '';
+
+                if (!text) {
+                    emptyState.classList.remove('hidden');
+                    downloadBtn.disabled = true;
+                    downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                downloadBtn.disabled = false;
+                downloadBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                try {
+                    // Генеруємо QR-код у високій роздільній здатності (CSS автоматично масштабує його для прев'ю)
+                    new QRCode(qrContainer, {
+                        text: text,
+                        width: size,
+                        height: size,
+                        colorDark: colorDark,
+                        colorLight: colorLight,
+                        correctLevel: QRCode.CorrectLevel.H // Високий рівень корекції помилок (до 30%)
+                    });
+                } catch (error) {
+                    console.error('Помилка генерації QR-коду:', error);
+                    emptyState.textContent = 'Текст занадто довгий для QR-коду.';
+                    emptyState.classList.remove('hidden');
+                }
+            }
+
+            /**
+             * Формує фінальне зображення з безпечним відступом (Quiet Zone) та завантажує його як PNG
+             */
+            function downloadQRCode() {
+                const text = textInput.value.trim();
+                if (!text) return;
+
+                const sourceCanvas = qrContainer.querySelector('canvas');
+                const sourceImg = qrContainer.querySelector('img');
+                const size = parseInt(sizeSelect.value, 10);
+                const bgColor = colorLightInput.value;
+
+                // Додаємо білу/фонову рамку (quiet zone ~8% від розміру), щоб камери миттєво розпізнавали код на будь-якому фоні
+                const padding = Math.round(size * 0.08);
+                const totalSize = size + padding * 2;
+
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = totalSize;
+                exportCanvas.height = totalSize;
+                const ctx = exportCanvas.getContext('2d');
+
+                // Заливаємо фон
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, totalSize, totalSize);
+
+                // Малюємо сам QR-код по центру
+                if (sourceCanvas) {
+                    ctx.drawImage(sourceCanvas, padding, padding, size, size);
+                } else if (sourceImg) {
+                    ctx.drawImage(sourceImg, padding, padding, size, size);
+                }
+
+                // Створюємо посилання для завантаження
+                const dataUrl = exportCanvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = 'qrcode-rj45.png';
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                // Показуємо сповіщення про успіх
+                statusMsg.classList.remove('opacity-0');
+                setTimeout(() => {
+                    statusMsg.classList.add('opacity-0');
+                }, 2500);
+            }
+
+            // Слухачі подій для миттєвого оновлення
+            textInput.addEventListener('input', generateQRCode);
+            colorDarkInput.addEventListener('input', generateQRCode);
+            colorLightInput.addEventListener('input', generateQRCode);
+            sizeSelect.addEventListener('change', generateQRCode);
+            downloadBtn.addEventListener('click', downloadQRCode);
+
+            clearBtn.addEventListener('click', () => {
+                textInput.value = '';
+                textInput.focus();
+                generateQRCode();
+            });
+
+            // Початкова генерація при завантаженні сторінки
+            generateQRCode();
+        });
+    </script>
+</body>
+</html>
