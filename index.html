@@ -14,12 +14,9 @@
         body {
             font-family: 'Inter', sans-serif;
         }
-        /* Плавне відображення згенерованого зображення або полотна */
-        #qrcode img, #qrcode canvas {
-            margin: 0 auto;
-            border-radius: 0.5rem;
-            max-width: 100%;
-            height: auto !important;
+        /* Приховуємо службовий контейнер генератора */
+        #qrcode-hidden {
+            display: none;
         }
         /* Стилізація інпуту вибору кольору */
         input[type="color"] {
@@ -44,7 +41,7 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4 sm:p-6">
 
     <!-- Головний контейнер картки -->
-    <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+    <main class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
         <!-- Верхня декоративна смуга -->
         <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-6 sm:p-8 text-white">
             <div class="flex items-center gap-3 mb-2">
@@ -52,16 +49,16 @@
                 <svg class="w-8 h-8 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                 </svg>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Генератор QR-кодів</h1>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Генератор QR-кодів з логотипом</h1>
             </div>
-            <p class="text-indigo-100 text-sm sm:text-base">Миттєве створення чітких QR-кодів високої якості, готових до сканування та друку.</p>
+            <p class="text-indigo-100 text-sm sm:text-base">Створюйте брендовані QR-коди високої якості з картинкою чи іконкою всередині.</p>
         </div>
 
         <!-- Основний робочий простір -->
-        <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             <!-- Ліва колонка: Налаштування -->
-            <div class="md:col-span-7 space-y-5">
+            <div class="lg:col-span-7 space-y-6">
                 <!-- Поле введення посилання або тексту -->
                 <div>
                     <label for="qr-text" class="block text-sm font-semibold text-slate-700 mb-1.5">
@@ -71,19 +68,109 @@
                         <input 
                             type="text" 
                             id="qr-text" 
-                            value="https://kukhar-creator.github.io/rj_45/" 
-                            placeholder="Введіть URL або текст..."
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+                            value="" 
+                            placeholder="Введіть посилання або текст..."
+                            class="w-full px-4 py-3 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
                         >
                         <button 
                             id="clear-btn" 
                             title="Очистити поле"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors"
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Блок налаштування логотипа / картинки по центру -->
+                <div class="bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Картинка / логотип по центру
+                        </span>
+                        <button id="remove-logo-btn" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                            Видалити
+                        </button>
+                    </div>
+
+                    <!-- Завантаження файлу -->
+                    <div>
+                        <label for="logo-upload" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-white border-2 border-dashed border-indigo-200 hover:border-indigo-400 rounded-xl text-sm font-medium text-indigo-600 cursor-pointer transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            <span id="upload-label">Завантажити логотип / картинку (PNG, JPG, SVG)</span>
+                        </label>
+                        <input type="file" id="logo-upload" accept="image/png, image/jpeg, image/svg+xml, image/webp" class="hidden">
+                    </div>
+
+                    <!-- Швидкі вбудовані іконки -->
+                    <div>
+                        <span class="block text-xs font-semibold text-slate-500 mb-2">Або оберіть готову іконку:</span>
+                        <div class="grid grid-cols-6 gap-2" id="preset-icons">
+                            <button type="button" data-preset="none" title="Без картинки" class="preset-btn active-preset flex items-center justify-center h-10 bg-white border-2 border-indigo-600 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-all cursor-pointer">
+                                Немає
+                            </button>
+                            <button type="button" data-preset="rj45" title="Конектор RJ-45" class="preset-btn flex items-center justify-center h-10 bg-white border border-slate-200 rounded-xl text-indigo-600 hover:border-indigo-400 transition-all cursor-pointer">
+                                <!-- SVG іконка RJ-45 -->
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="4" y="3" width="16" height="14" rx="2"/>
+                                    <path d="M8 3v4M11 3v4M13 3v4M16 3v4"/>
+                                    <path d="M9 17v4h6v-4"/>
+                                </svg>
+                            </button>
+                            <button type="button" data-preset="link" title="Посилання" class="preset-btn flex items-center justify-center h-10 bg-white border border-slate-200 rounded-xl text-blue-600 hover:border-indigo-400 transition-all cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                </svg>
+                            </button>
+                            <button type="button" data-preset="star" title="Зірка" class="preset-btn flex items-center justify-center h-10 bg-white border border-slate-200 rounded-xl text-amber-500 hover:border-indigo-400 transition-all cursor-pointer">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                            </button>
+                            <button type="button" data-preset="check" title="Перевірено" class="preset-btn flex items-center justify-center h-10 bg-white border border-slate-200 rounded-xl text-emerald-600 hover:border-indigo-400 transition-all cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </button>
+                            <button type="button" data-preset="heart" title="Серце" class="preset-btn flex items-center justify-center h-10 bg-white border border-slate-200 rounded-xl text-rose-500 hover:border-indigo-400 transition-all cursor-pointer">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Додаткові параметри логотипа (активні, коли обрано картинку) -->
+                    <div id="logo-settings" class="pt-2 border-t border-slate-200/80 space-y-3 opacity-50 pointer-events-none transition-opacity">
+                        <!-- Розмір логотипа -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                <label for="logo-size">Розмір картинки</label>
+                                <span id="logo-size-val" class="text-indigo-600">22%</span>
+                            </div>
+                            <input type="range" id="logo-size" min="15" max="30" value="22" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+
+                        <!-- Підкладка та форма -->
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="logo-bg-toggle" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Захисна рамка під картинкою</span>
+                            </label>
+
+                            <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                                <button type="button" data-shape="square" class="shape-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">Квадрат</button>
+                                <button type="button" data-shape="rounded" class="shape-btn active-shape px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-600 text-white transition-colors cursor-pointer">Округлий</button>
+                                <button type="button" data-shape="circle" class="shape-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">Коло</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -106,23 +193,47 @@
                     </div>
                 </div>
 
-                <!-- Налаштування розміру -->
-                <div>
-                    <div class="flex justify-between items-center mb-1.5">
-                        <label for="qr-size" class="text-sm font-semibold text-slate-700">Розмір зображення (для завантаження)</label>
-                        <span id="size-label" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">512 × 512 px</span>
+                <!-- Налаштування якості та розміру -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="qr-size" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Роздільна здатність PNG
+                        </label>
+                        <select 
+                            id="qr-size" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+                        >
+                            <option value="512" selected>512 × 512 px (Стандарт)</option>
+                            <option value="1024">1024 × 1024 px (Висока)</option>
+                            <option value="2048">2048 × 2048 px (Для друку)</option>
+                        </select>
                     </div>
-                    <select 
-                        id="qr-size" 
-                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
-                    >
-                        <option value="256">256 × 256 px (Малий — для веб)</option>
-                        <option value="512" selected>512 × 512 px (Стандартний — оптимально)</option>
-                        <option value="1024">1024 × 1024 px (Висока якість — для друку)</option>
-                    </select>
+
+                    <div>
+                        <label for="qr-ecc" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Корекція помилок
+                        </label>
+                        <select 
+                            id="qr-ecc" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+                        >
+                            <option value="L">Рівень L (7%)</option>
+                            <option value="M">Рівень M (15%)</option>
+                            <option value="Q">Рівень Q (25%)</option>
+                            <option value="H" selected>Рівень H (30% — для лого)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Попередження про контрастність (приховане за замовчуванням) -->
+                <!-- Попередження про корекцію помилок при використанні лого -->
+                <div id="ecc-warning" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-800 text-xs flex items-start gap-2">
+                    <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>Порада: при додаванні картинки в центр рекомендується обрати рівень корекції <b>H (30%)</b> для безвідмовного сканування.</span>
+                </div>
+
+                <!-- Попередження про контрастність -->
                 <div id="contrast-warning" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-start gap-2">
                     <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
@@ -132,17 +243,26 @@
             </div>
 
             <!-- Права колонка: Попередній перегляд та завантаження -->
-            <div class="md:col-span-5 flex flex-col items-center justify-center bg-slate-50 p-6 rounded-2xl border border-slate-200/80">
-                <!-- Контейнер з білою рамкою (quiet zone) для гарантованого розпізнавання -->
-                <div id="qr-wrapper" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-5 flex items-center justify-center min-h-[220px] min-w-[220px] transition-colors">
-                    <div id="qrcode"></div>
-                    <p id="empty-state" class="hidden text-xs text-slate-400 text-center px-4">Введіть текст або посилання зліва, щоб згенерувати QR-код</p>
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-50 p-6 rounded-2xl border border-slate-200/80 lg:sticky lg:top-6">
+                <!-- Прихований контейнер для базової бібліотеки qrcodejs -->
+                <div id="qrcode-hidden"></div>
+
+                <!-- Головне полотно попереднього перегляду -->
+                <div id="qr-wrapper" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200/70 mb-5 flex items-center justify-center w-full max-w-[280px] aspect-square transition-colors">
+                    <canvas id="preview-canvas" class="hidden w-full h-full rounded-xl"></canvas>
+                    <div id="empty-state" class="flex flex-col items-center justify-center text-center px-5 py-4 border-2 border-dashed border-slate-200 rounded-xl w-full h-full bg-slate-50/50">
+                        <svg class="w-12 h-12 text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                        </svg>
+                        <p id="empty-state-text" class="text-xs font-medium text-slate-400 leading-relaxed">Введіть посилання або текст зліва, щоб згенерувати QR-код</p>
+                    </div>
                 </div>
 
                 <!-- Кнопка завантаження -->
                 <button 
                     id="download-btn" 
-                    class="w-full py-3.5 px-5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    disabled
+                    class="w-full py-3.5 px-5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 opacity-50 cursor-not-allowed"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
@@ -169,17 +289,60 @@
             const colorDarkHex = document.getElementById('color-dark-hex');
             const colorLightHex = document.getElementById('color-light-hex');
             const sizeSelect = document.getElementById('qr-size');
-            const sizeLabel = document.getElementById('size-label');
-            const qrContainer = document.getElementById('qrcode');
-            const qrWrapper = document.getElementById('qr-wrapper');
+            const eccSelect = document.getElementById('qr-ecc');
+            const hiddenQrContainer = document.getElementById('qrcode-hidden');
+            const previewCanvas = document.getElementById('preview-canvas');
             const emptyState = document.getElementById('empty-state');
+            const emptyStateText = document.getElementById('empty-state-text');
             const downloadBtn = document.getElementById('download-btn');
             const statusMsg = document.getElementById('status-msg');
             const contrastWarning = document.getElementById('contrast-warning');
+            const eccWarning = document.getElementById('ecc-warning');
+
+            // Елементи керування логотипом
+            const logoUpload = document.getElementById('logo-upload');
+            const uploadLabel = document.getElementById('upload-label');
+            const removeLogoBtn = document.getElementById('remove-logo-btn');
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            const logoSettings = document.getElementById('logo-settings');
+            const logoSizeSlider = document.getElementById('logo-size');
+            const logoSizeVal = document.getElementById('logo-size-val');
+            const logoBgToggle = document.getElementById('logo-bg-toggle');
+            const shapeBtns = document.querySelectorAll('.shape-btn');
+
+            // Стан логотипа
+            let currentLogoImage = null; // Об'єкт Image для малювання на canvas
+            let logoShape = 'rounded'; // 'square' | 'rounded' | 'circle'
+
+            // SVG-шаблони для вбудованих іконок
+            const presetSVGs = {
+                rj45: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+                    <rect x="10" y="8" width="44" height="36" rx="5" fill="#4f46e5" stroke="#312e81" stroke-width="3"/>
+                    <rect x="16" y="8" width="4" height="11" rx="1" fill="#fbbf24"/>
+                    <rect x="23" y="8" width="4" height="11" rx="1" fill="#fbbf24"/>
+                    <rect x="30" y="8" width="4" height="11" rx="1" fill="#fbbf24"/>
+                    <rect x="37" y="8" width="4" height="11" rx="1" fill="#fbbf24"/>
+                    <rect x="44" y="8" width="4" height="11" rx="1" fill="#fbbf24"/>
+                    <path d="M22 44v12h20V44" fill="#6366f1" stroke="#312e81" stroke-width="3"/>
+                </svg>`,
+                link: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>`,
+                star: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128" fill="#f59e0b">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>`,
+                check: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" fill="#ecfdf5"/>
+                    <path d="M8 12.5l2.5 2.5L16 9"/>
+                </svg>`,
+                heart: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128" fill="#ef4444">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>`
+            };
 
             /**
-             * Перевіряє різницю яскравості кольорів, щоб попередити користувача,
-             * якщо QR-код буде погано зчитуватися камерою.
+             * Перевіряє різницю яскравості кольорів
              */
             function checkContrast(hex1, hex2) {
                 const getLuminance = (hex) => {
@@ -189,107 +352,284 @@
                     const b = (rgb >>  0) & 0xff;
                     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
                 };
-                const lum1 = getLuminance(hex1);
-                const lum2 = getLuminance(hex2);
-                const diff = Math.abs(lum1 - lum2);
-                
-                if (diff < 80) {
-                    contrastWarning.classList.remove('hidden');
-                } else {
-                    contrastWarning.classList.add('hidden');
+                const diff = Math.abs(getLuminance(hex1) - getLuminance(hex2));
+                contrastWarning.classList.toggle('hidden', diff >= 80);
+            }
+
+            /**
+             * Оновлює стан UI налаштувань логотипа
+             */
+            function updateLogoUIState() {
+                const hasLogo = currentLogoImage !== null;
+                removeLogoBtn.classList.toggle('hidden', !hasLogo);
+                logoSettings.classList.toggle('opacity-50', !hasLogo);
+                logoSettings.classList.toggle('pointer-events-none', !hasLogo);
+
+                // Попередження про рівень корекції помилок
+                const showEccTip = hasLogo && eccSelect.value !== 'H';
+                eccWarning.classList.toggle('hidden', !showEccTip);
+            }
+
+            /**
+             * Малює заокруглений прямокутник на Canvas
+             */
+            function drawRoundedRect(ctx, x, y, width, height, radius) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                ctx.lineTo(x + radius, y + height);
+                ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
+            }
+
+            /**
+             * Компонує фінальний QR-код разом із відступами (Quiet Zone) та центральним зображенням
+             */
+            function renderCompositeQR(targetCanvas, exportSize) {
+                const sourceCanvas = hiddenQrContainer.querySelector('canvas');
+                if (!sourceCanvas) return;
+
+                const bgColor = colorLightInput.value;
+                const padding = Math.round(exportSize * 0.07); // Безпечна біла рамка навколо коду
+                const totalSize = exportSize + padding * 2;
+
+                targetCanvas.width = totalSize;
+                targetCanvas.height = totalSize;
+                const ctx = targetCanvas.getContext('2d');
+
+                // Вимикаємо згладжування для кришталево чітких пікселів QR-коду
+                ctx.imageSmoothingEnabled = false;
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, totalSize, totalSize);
+                ctx.drawImage(sourceCanvas, padding, padding, exportSize, exportSize);
+
+                // Якщо додано логотип/картинку — малюємо її по центру
+                if (currentLogoImage) {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    const logoRatio = parseInt(logoSizeSlider.value, 10) / 100;
+                    const logoBoxSize = Math.round(exportSize * logoRatio);
+                    const centerX = totalSize / 2;
+                    const centerY = totalSize / 2;
+                    const boxX = centerX - logoBoxSize / 2;
+                    const boxY = centerY - logoBoxSize / 2;
+
+                    // Захисна підкладка під картинкою
+                    if (logoBgToggle.checked) {
+                        ctx.save();
+                        ctx.fillStyle = bgColor;
+                        if (logoShape === 'circle') {
+                            ctx.beginPath();
+                            ctx.arc(centerX, centerY, logoBoxSize / 2, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (logoShape === 'rounded') {
+                            drawRoundedRect(ctx, boxX, boxY, logoBoxSize, logoBoxSize, logoBoxSize * 0.2);
+                            ctx.fill();
+                        } else {
+                            ctx.fillRect(boxX, boxY, logoBoxSize, logoBoxSize);
+                        }
+                        ctx.restore();
+                    }
+
+                    // Внутрішній відступ картинки всередині підкладки
+                    const innerPadding = logoBgToggle.checked ? Math.round(logoBoxSize * 0.12) : 0;
+                    const drawAreaSize = logoBoxSize - innerPadding * 2;
+
+                    // Зберігаємо пропорції завантаженого зображення (aspect fit)
+                    const imgW = currentLogoImage.naturalWidth || currentLogoImage.width || 100;
+                    const imgH = currentLogoImage.naturalHeight || currentLogoImage.height || 100;
+                    const scale = Math.min(drawAreaSize / imgW, drawAreaSize / imgH);
+                    const finalW = imgW * scale;
+                    const finalH = imgH * scale;
+                    const drawX = centerX - finalW / 2;
+                    const drawY = centerY - finalH / 2;
+
+                    // Обрізка за формою (якщо обрано коло або округлий квадрат)
+                    ctx.save();
+                    if (logoShape === 'circle') {
+                        ctx.beginPath();
+                        ctx.arc(centerX, centerY, drawAreaSize / 2, 0, Math.PI * 2);
+                        ctx.clip();
+                    } else if (logoShape === 'rounded') {
+                        drawRoundedRect(ctx, centerX - drawAreaSize / 2, centerY - drawAreaSize / 2, drawAreaSize, drawAreaSize, drawAreaSize * 0.16);
+                        ctx.clip();
+                    }
+
+                    ctx.drawImage(currentLogoImage, drawX, drawY, finalW, finalH);
+                    ctx.restore();
                 }
             }
 
             /**
-             * Генерує або оновлює QR-код у контейнері
+             * Генерує базовий QR-код та оновлює Canvas попереднього перегляду
              */
             function generateQRCode() {
-                const text = textInput.value.trim();
+                const rawText = textInput.value;
+                const text = rawText.trim();
                 const colorDark = colorDarkInput.value;
                 const colorLight = colorLightInput.value;
                 const size = parseInt(sizeSelect.value, 10);
+                const eccLevel = QRCode.CorrectLevel[eccSelect.value] || QRCode.CorrectLevel.H;
 
-                // Оновлюємо текстові підписи параметрів
+                // Показуємо або приховуємо кнопку швидкого очищення поля
+                clearBtn.classList.toggle('hidden', rawText.length === 0);
+
                 colorDarkHex.textContent = colorDark.toUpperCase();
                 colorLightHex.textContent = colorLight.toUpperCase();
-                sizeLabel.textContent = `${size} × ${size} px`;
-                qrWrapper.style.backgroundColor = colorLight;
+                logoSizeVal.textContent = `${logoSizeSlider.value}%`;
 
                 checkContrast(colorDark, colorLight);
+                updateLogoUIState();
 
-                // Очищаємо попередній QR-код
-                qrContainer.innerHTML = '';
+                hiddenQrContainer.innerHTML = '';
 
                 if (!text) {
+                    previewCanvas.classList.add('hidden');
+                    emptyStateText.textContent = 'Введіть посилання або текст зліва, щоб згенерувати QR-код';
                     emptyState.classList.remove('hidden');
                     downloadBtn.disabled = true;
                     downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    downloadBtn.classList.remove('cursor-pointer');
                     return;
                 }
 
+                previewCanvas.classList.remove('hidden');
                 emptyState.classList.add('hidden');
                 downloadBtn.disabled = false;
                 downloadBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                downloadBtn.classList.add('cursor-pointer');
 
                 try {
-                    // Генеруємо QR-код у високій роздільній здатності (CSS автоматично масштабує його для прев'ю)
-                    new QRCode(qrContainer, {
+                    new QRCode(hiddenQrContainer, {
                         text: text,
                         width: size,
                         height: size,
                         colorDark: colorDark,
                         colorLight: colorLight,
-                        correctLevel: QRCode.CorrectLevel.H // Високий рівень корекції помилок (до 30%)
+                        correctLevel: eccLevel
                     });
+
+                    // Даємо бібліотеці мить на створення внутрішнього canvas та малюємо результат
+                    setTimeout(() => {
+                        renderCompositeQR(previewCanvas, size);
+                    }, 10);
                 } catch (error) {
                     console.error('Помилка генерації QR-коду:', error);
-                    emptyState.textContent = 'Текст занадто довгий для QR-коду.';
+                    previewCanvas.classList.add('hidden');
+                    emptyStateText.textContent = 'Текст занадто довгий для QR-коду.';
                     emptyState.classList.remove('hidden');
+                    downloadBtn.disabled = true;
+                    downloadBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    downloadBtn.classList.remove('cursor-pointer');
                 }
             }
 
             /**
-             * Формує фінальне зображення з безпечним відступом (Quiet Zone) та завантажує його як PNG
+             * Встановлює активну кнопку пресета
+             */
+            function setActivePresetButton(activeKey) {
+                presetBtns.forEach(btn => {
+                    if (btn.dataset.preset === activeKey) {
+                        btn.classList.remove('border', 'border-slate-200');
+                        btn.classList.add('border-2', 'border-indigo-600');
+                    } else {
+                        btn.classList.remove('border-2', 'border-indigo-600');
+                        btn.classList.add('border', 'border-slate-200');
+                    }
+                });
+            }
+
+            /**
+             * Завантажує вбудовану SVG-іконку як зображення
+             */
+            function loadPresetIcon(presetKey) {
+                setActivePresetButton(presetKey);
+                logoUpload.value = '';
+                uploadLabel.textContent = 'Завантажити логотип / картинку (PNG, JPG, SVG)';
+
+                if (presetKey === 'none' || !presetSVGs[presetKey]) {
+                    currentLogoImage = null;
+                    generateQRCode();
+                    return;
+                }
+
+                const svgBlob = new Blob([presetSVGs[presetKey]], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                const img = new Image();
+                img.onload = () => {
+                    currentLogoImage = img;
+                    URL.revokeObjectURL(url);
+                    generateQRCode();
+                };
+                img.src = url;
+            }
+
+            // Обробка вибору вбудованих іконок
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    loadPresetIcon(btn.dataset.preset);
+                });
+            });
+
+            // Обробка завантаження власного файлу
+            logoUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        currentLogoImage = img;
+                        setActivePresetButton(''); // Знімаємо виділення з пресетів
+                        uploadLabel.textContent = file.name.length > 26 ? file.name.slice(0, 23) + '...' : file.name;
+                        generateQRCode();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Кнопка видалення логотипа
+            removeLogoBtn.addEventListener('click', () => {
+                loadPresetIcon('none');
+            });
+
+            // Перемикання форми підкладки
+            shapeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    logoShape = btn.dataset.shape;
+                    shapeBtns.forEach(b => {
+                        b.classList.remove('bg-indigo-600', 'text-white');
+                        b.classList.add('text-slate-600', 'hover:bg-slate-100');
+                    });
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    generateQRCode();
+                });
+            });
+
+            /**
+             * Завантажує готовий PNG із полотна попереднього перегляду
              */
             function downloadQRCode() {
                 const text = textInput.value.trim();
                 if (!text) return;
 
-                const sourceCanvas = qrContainer.querySelector('canvas');
-                const sourceImg = qrContainer.querySelector('img');
-                const size = parseInt(sizeSelect.value, 10);
-                const bgColor = colorLightInput.value;
-
-                // Додаємо білу/фонову рамку (quiet zone ~8% від розміру), щоб камери миттєво розпізнавали код на будь-якому фоні
-                const padding = Math.round(size * 0.08);
-                const totalSize = size + padding * 2;
-
-                const exportCanvas = document.createElement('canvas');
-                exportCanvas.width = totalSize;
-                exportCanvas.height = totalSize;
-                const ctx = exportCanvas.getContext('2d');
-
-                // Заливаємо фон
-                ctx.fillStyle = bgColor;
-                ctx.fillRect(0, 0, totalSize, totalSize);
-
-                // Малюємо сам QR-код по центру
-                if (sourceCanvas) {
-                    ctx.drawImage(sourceCanvas, padding, padding, size, size);
-                } else if (sourceImg) {
-                    ctx.drawImage(sourceImg, padding, padding, size, size);
-                }
-
-                // Створюємо посилання для завантаження
-                const dataUrl = exportCanvas.toDataURL('image/png');
+                const dataUrl = previewCanvas.toDataURL('image/png');
                 const link = document.createElement('a');
-                link.download = 'qrcode-rj45.png';
+                link.download = 'qrcode-rj45-logo.png';
                 link.href = dataUrl;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
 
-                // Показуємо сповіщення про успіх
                 statusMsg.classList.remove('opacity-0');
                 setTimeout(() => {
                     statusMsg.classList.add('opacity-0');
@@ -301,6 +641,9 @@
             colorDarkInput.addEventListener('input', generateQRCode);
             colorLightInput.addEventListener('input', generateQRCode);
             sizeSelect.addEventListener('change', generateQRCode);
+            eccSelect.addEventListener('change', generateQRCode);
+            logoSizeSlider.addEventListener('input', generateQRCode);
+            logoBgToggle.addEventListener('change', generateQRCode);
             downloadBtn.addEventListener('click', downloadQRCode);
 
             clearBtn.addEventListener('click', () => {
